@@ -78,3 +78,16 @@ python -m unittest discover -s tests
 ```
 
 MIT licensed.
+
+## Licence
+
+The code in this repository is under the [MIT licence](LICENSE): you may use, copy, change and sell it; keep the
+copyright and licence text in copies; it comes without warranty.
+
+The licence does not cover two things:
+- **The name and logo.** "PDFTrusted" and its logo are not licensed. A changed version must not be published under
+  our name or in a way that suggests it comes from us.
+- **The service.** Calling the PDFTrusted API is subject to the [API terms](https://developers.pdftrusted.com/legal/terms)
+  and the [acceptable-use policy](https://developers.pdftrusted.com/legal/acceptable-use), whichever client you use.
+
+Security reports: see [SECURITY.md](SECURITY.md). Changes: see [CHANGELOG.md](CHANGELOG.md).

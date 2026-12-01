@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 BASE = os.environ.get("PDFTRUSTED_API", "https://api.pdftrusted.com").rstrip("/")
 KEY = os.environ.get("PDFTRUSTED_API_KEY", "").strip()
 UA = f"pdftrusted-agent-plugin/{VERSION} (+https://developers.pdftrusted.com)"
@@ -46,7 +46,18 @@ if not KEY:
         _jar.load(ignore_discard=True, ignore_expires=True)
     except (OSError, http.cookiejar.LoadError):
         pass
-_op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Calls that carry the API key or the guest cookie never follow a redirect. urllib re-sends custom headers to the
+    new address, so a redirect to another host handed it `X-API-Key` (found 2026-12-02). The API does not redirect
+    these calls; a redirect means a wrong PDFTRUSTED_API or something in between, and is reported as an error."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar), _NoRedirect())
 
 
 def _save_cookies() -> None:
@@ -78,6 +89,8 @@ def _call(method: str, path: str, body: bytes | None = None, headers: dict | Non
         with _op.open(req, timeout=timeout) as res:
             return res.status, dict(res.headers), res.read()
     except urllib.error.HTTPError as e:
+        if 300 <= e.code < 400:
+            raise ApiError("unexpected_redirect", f"{BASE} answered with a redirect (HTTP {e.code}); check PDFTRUSTED_API.", e.code) from None
         raw = e.read() or b"{}"
         try:
             err = json.loads(raw).get("error") or {}
