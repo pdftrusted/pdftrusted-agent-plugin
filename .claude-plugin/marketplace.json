@@ -9,7 +9,7 @@
       "name": "pdftrusted",
       "source": "./",
       "description": "PDF tools, verified bank-statement extraction and an MCP server for AI agents, through the PDFTrusted API.",
-      "version": "0.2.1"
+      "version": "0.2.2"
     }
   ]
 }

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.2.2 (2026-12-02)
+- `-o out/` writes into the folder `out/` (created when missing), as the README says. Before, when the folder did not
+  exist, the result was written to a file named `out`. A path without a file extension (`-o results`) is a folder too;
+  a path with one (`-o small.pdf`) is the file.
+
 ## 0.2.1 (2026-12-02)
 - **Security fix.** Calls that carry the API key or the guest cookie no longer follow a redirect. Before, if the API
   address answered with a redirect to another host, the `X-API-Key` header was sent to that host as well. The

@@ -187,5 +187,36 @@ class GuestCookieTest(unittest.TestCase):
         self.assertEqual(list(keyed._jar), [])
 
 
+
+class OutputPathTest(unittest.TestCase):
+    """-o out/ writes into a folder, also when it does not exist yet (README line: `-o out/`)."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("pdftrusted_out", ROOT / "scripts" / "pdftrusted.py")
+        self.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.m)
+        self.dir = pathlib.Path(tempfile.mkdtemp())
+        self.src = self.dir / "scan.pdf"
+        self.src.write_bytes(b"%PDF-1.4")
+
+    def test_missing_folder_with_a_slash_is_created(self):
+        dest = self.m._out_path(str(self.dir / "out") + "/", [self.src], "scan.pdf", "compress")
+        self.assertEqual(dest, self.dir / "out" / "scan.pdf")
+        self.assertTrue((self.dir / "out").is_dir())
+
+    def test_missing_folder_without_an_extension_is_a_folder(self):
+        dest = self.m._out_path(str(self.dir / "results"), [self.src], "scan.docx", "pdf-to-word")
+        self.assertEqual(dest, self.dir / "results" / "scan.docx")
+
+    def test_existing_folder_and_explicit_file(self):
+        (self.dir / "here").mkdir()
+        self.assertEqual(self.m._out_path(str(self.dir / "here"), [self.src], "a.pdf", "x"), self.dir / "here" / "a.pdf")
+        self.assertEqual(self.m._out_path(str(self.dir / "sub" / "small.pdf"), [self.src], "a.pdf", "x"), self.dir / "sub" / "small.pdf")
+        self.assertTrue((self.dir / "sub").is_dir())
+
+    def test_default_is_next_to_the_input_and_never_overwrites_it(self):
+        dest = self.m._out_path(None, [self.src], "scan.pdf", "compress")
+        self.assertEqual(dest, self.dir / "scan-compress.pdf")
+
 if __name__ == "__main__":
     unittest.main()

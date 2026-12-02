@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 BASE = os.environ.get("PDFTRUSTED_API", "https://api.pdftrusted.com").rstrip("/")
 KEY = os.environ.get("PDFTRUSTED_API_KEY", "").strip()
 UA = f"pdftrusted-agent-plugin/{VERSION} (+https://developers.pdftrusted.com)"
@@ -167,10 +167,16 @@ def download(tid: str, fallback_name: str) -> tuple[bytes, str]:
 
 
 def _out_path(out: str | None, inputs: list[Path], name: str, tool: str) -> Path:
-    if out and not Path(out).is_dir():
+    """Where the result goes. `-o` is a folder when it exists as one, when it ends with / or \\, or when it has no file
+    extension (`-o out`): the folder is created and the result keeps its own name in it. Otherwise `-o` is the file."""
+    folder = bool(out) and (Path(out).is_dir() or out.endswith(("/", "\\")) or not Path(out).suffix)
+    if out and not folder:
         dest = Path(out)
+        dest.parent.mkdir(parents=True, exist_ok=True)
     else:
-        dest = (Path(out) if out else inputs[0].parent) / name
+        base = Path(out) if out else inputs[0].parent
+        base.mkdir(parents=True, exist_ok=True)
+        dest = base / name
     # never overwrite an input file: a compressed or repaired PDF keeps the input's name
     if any(dest.resolve() == i.resolve() for i in inputs if i.exists()):
         dest = dest.with_name(f"{dest.stem}-{tool}{dest.suffix}")
