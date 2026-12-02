@@ -68,11 +68,11 @@ class Fake(BaseHTTPRequestHandler):
                      "credit": None, "balance": "97804.92", "state_reasons": ["BALANCE_MISMATCH"], "page": 1}]}}
                 return self._send(200, st)
             if s.get("signed"):
-                return self._send(200, {"download_url": f"http://127.0.0.1:{s['port']}/r2/out"})
+                return self._send(200, {"download_url": f"http://127.0.0.1:{s['port']}/storage/out"})
             return self._send(200, b"RESULT", "application/pdf", {"Content-Disposition": 'attachment; filename="in.pdf"'})
-        if self.path == "/r2/out":
+        if self.path == "/storage/out":
             s["r2_auth"] = self.headers.get("X-API-Key")
-            return self._send(200, b"FROM-R2", "application/pdf", {"Content-Disposition": 'attachment; filename="in.pdf"'})
+            return self._send(200, b"FROM-STORAGE", "application/pdf", {"Content-Disposition": 'attachment; filename="in.pdf"'})
         self._send(404, {"error": {"code": "not_found", "message": "no"}})
 
 
@@ -119,7 +119,7 @@ class ClientTest(unittest.TestCase):
         Fake.state["signed"] = True
         code, out = self.run_cli("run", "compress", str(self.inp), "-o", str(self.dir / "small.pdf"))
         self.assertEqual(code, 0)
-        self.assertEqual((self.dir / "small.pdf").read_bytes(), b"FROM-R2")
+        self.assertEqual((self.dir / "small.pdf").read_bytes(), b"FROM-STORAGE")
         self.assertIsNone(Fake.state.get("r2_auth"))
 
     def test_options_are_json_values(self):
